@@ -2,7 +2,7 @@
 #include <limits>
 
 // Moduller hazirlandikca buraya eklenecek:
-// #include "modul1.h"
+#include "modul1.h"
 // #include "modul2.h"
 // #include "modul3.h"
 // #include "modul4.h"
@@ -56,7 +56,7 @@ int main() {
         }
 
         if (secim == 1) {
-            cout << "\n[BILGI] Modul 1 henuz entegre edilmedi.\n\n";
+            modul1Menu();
         } else if (secim == 2) {
             cout << "\n[BILGI] Modul 2 birazdan eklenecek.\n\n";
         } else if (secim == 3) {

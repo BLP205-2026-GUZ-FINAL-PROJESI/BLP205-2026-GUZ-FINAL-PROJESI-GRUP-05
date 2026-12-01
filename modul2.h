@@ -13,8 +13,18 @@ struct StackNode {
     StackNode* next;
 };
 
-// Yiginin en ustunu tutan baslangic isaretcisi
+// --- KUYRUK (QUEUE) DUGUM YAPISI (FIFO - Odunc Bekleme Sirasi) ---
+struct QueueNode {
+    string ogrenciNo;
+    string adSoyad;
+    string talepEdilenKitap;
+    QueueNode* next;
+};
+
+// Baslangic isaretcileri (Pointerlar)
 StackNode* stackTop = nullptr;
+QueueNode* queueFront = nullptr;
+QueueNode* queueRear = nullptr;
 
 // ==================== STACK (YIGIN) FONKSIYONLARI ====================
 
@@ -63,19 +73,95 @@ void stackListele() {
     }
 }
 
-// ==================== ORNEK VERI VE BELLEK TEMIZLIGI ====================
+// ==================== QUEUE (KUYRUK) FONKSIYONLARI ====================
 
-void stackOrnekVeriYukle() {
+// Kuyrugun sonuna ogrenci ekleme (Enqueue) - O(1)
+void queueEnqueue(const string& no, const string& ad, const string& kitap, bool gecmiseYaz = true) {
+    QueueNode* yeniDugum = new QueueNode;
+    yeniDugum->ogrenciNo = no;
+    yeniDugum->adSoyad = ad;
+    yeniDugum->talepEdilenKitap = kitap;
+    yeniDugum->next = nullptr;
+
+    if (queueRear == nullptr) {
+        queueFront = queueRear = yeniDugum;
+    } else {
+        queueRear->next = yeniDugum;
+        queueRear = yeniDugum;
+    }
+
+    if (gecmiseYaz) {
+        stackPush("Kuyruga ogrenci eklendi (Enqueue): " + ad + " - " + kitap);
+    }
+}
+
+// Kuyrugun basindaki ogrenciye kitap verip cikarma (Dequeue) - O(1)
+void queueDequeue() {
+    if (queueFront == nullptr) {
+        cout << "\n[UYARI] Bekleyen ogrenci kuyrugu bos! Hizmet verilecek kimse yok.\n";
+        return;
+    }
+    QueueNode* silinecek = queueFront;
+    cout << "\n[OK] Siradaki ogrenciye kitap teslim edildi ve kuyruktan cikarildi (Dequeue):\n";
+    cout << "     Ogrenci: " << silinecek->ogrenciNo << " - " << silinecek->adSoyad
+         << " | Kitap: " << silinecek->talepEdilenKitap << "\n";
+
+    stackPush("Ogrenciye kitap verildi (Dequeue): " + silinecek->adSoyad + " - " + silinecek->talepEdilenKitap);
+
+    queueFront = queueFront->next;
+    if (queueFront == nullptr) {
+        queueRear = nullptr;
+    }
+    delete silinecek; // Bellek iadesi
+}
+
+// Bekleyen kuyrugu bastan sona listeleme (FIFO) - O(n)
+void queueListele() {
+    if (queueFront == nullptr) {
+        cout << "\n[BILGI] Odunc kitap bekleyen ogrenci kuyrugu su an bos.\n";
+        return;
+    }
+    cout << "\n--- ODUNC KITAP BEKLEME KUYRUGU (FIFO SIRASI) ---\n";
+    QueueNode* gecici = queueFront;
+    int sira = 1;
+    while (gecici != nullptr) {
+        cout << sira << ". [" << gecici->ogrenciNo << "] " << gecici->adSoyad
+             << " -> Talep: " << gecici->talepEdilenKitap << "\n";
+        gecici = gecici->next;
+        sira++;
+    }
+}
+
+// ==================== ORNEK VERI, DEMO VE BELLEK TEMIZLIGI ====================
+
+void modul2OrnekVeriYukle() {
+    queueEnqueue("202507012001", "Ahmet Yilmaz", "Don Kisot", false);
+    queueEnqueue("202500701202", "Zeynep Kaya", "Suc ve Ceza", false);
     stackPush("Sistem baslatildi ve ornek veriler yuklendi.");
     stackPush("Katalog kayitlari kontrol edildi.");
 }
 
-void stackBellegiTemizle() {
+void modul2HizliDemo() {
+    cout << "\n>>> [MODUL 2 DEMO] Kuyruk (FIFO) ve Yigin (LIFO) Testi <<<\n";
+    queueListele();
+    queueDequeue();
+    stackListele();
+    stackPeek();
+    stackPop();
+}
+
+void modul2BellegiTemizle() {
     while (stackTop != nullptr) {
         StackNode* silinecek = stackTop;
         stackTop = stackTop->next;
         delete silinecek;
     }
+    while (queueFront != nullptr) {
+        QueueNode* silinecek = queueFront;
+        queueFront = queueFront->next;
+        delete silinecek;
+    }
+    queueRear = nullptr;
 }
 
 // ==================== MODUL 2 ALT MENUSU ====================
@@ -102,8 +188,25 @@ void modul2Menu() {
         }
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        if (secim == 1 || secim == 2 || secim == 3) {
-            cout << "\n[BILGI] Queue (Kuyruk) fonksiyonlari bir sonraki adimda eklenecektir.\n";
+        if (secim == 1) {
+            string no, ad, kitap;
+            cout << "Ogrenci Numarasi: ";
+            getline(cin, no);
+            cout << "Ogrenci Ad-Soyad: ";
+            getline(cin, ad);
+            cout << "Talep Edilen Kitap Adi: ";
+            getline(cin, kitap);
+
+            if (no.empty() || ad.empty() || kitap.empty()) {
+                cout << "\n[UYARI] Ogrenci bilgileri bos birakilamaz!\n";
+            } else {
+                queueEnqueue(no, ad, kitap, true);
+                cout << "\n[OK] Ogrenci odunc bekleme sirasina eklendi.\n";
+            }
+        } else if (secim == 2) {
+            queueDequeue();
+        } else if (secim == 3) {
+            queueListele();
         } else if (secim == 4) {
             stackListele();
         } else if (secim == 5) {

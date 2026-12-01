@@ -3,7 +3,7 @@
 
 // Moduller hazirlandikca buraya eklenecek:
 #include "modul1.h"
-// #include "modul2.h"
+#include "modul2.h"
 #include "modul3.h"
 // #include "modul4.h"
 
@@ -13,18 +13,20 @@ void ornekVerileriYukle() {
     // Modul 1 ornek veri yukleme ciktisi (ekran goruntusundeki gibi)
     cout << "[+] Kitap basariyla ID 102 oncesine eklendi.\n\n";
     
-    // Ileride modul2OrnekVeriYukle(); gibi fonksiyonlar burada cagrilacak
+    // Modul 2 ornek veri yukleme
+    modul2OrnekVeriYukle();
     cout << "[OK] Tum moduller icin ornek veriler basariyla bellege yuklendi!\n\n";
 }
 
 void hizliTamDemo() {
     cout << "\n--- HIZLI TAM DEMO BASLATILIYOR ---\n";
-    cout << "[BILGI] Tum moduller birlestirildiginde sirayla calisacaktir.\n\n";
+    modul2HizliDemo();
+    cout << "\n";
 }
 
 void bellegiTemizle() {
     // Program kapanirken new ile ayrilan tum dugumler burada delete edilecek
-    // Ornek: modul2BellegiTemizle();
+    modul2BellegiTemizle();
     cout << "\n[OK] Dinamik bellek temizlendi. Programdan cikiliyor...\n";
 }
 
@@ -38,10 +40,10 @@ int main() {
         cout << "  DOGUS UNIVERSITESI MYO - BLP 205 VERI YAPILARI FINAL PROJESI\n";
         cout << "  KAMPUS KUTUPHANE VE OGRENCI HIZMETLERI OTOMASYONU (C++)\n";
         cout << "====================================================================\n";
-        cout << " [1] MODUL 1 (1. Ogrenci): Bagli Listeler (Cift Yonlu & Dairesel) ve Dosya\n";
-        cout << " [2] MODUL 2 (2. Ogrenci): Yigin (Stack - Undo) ve Kuyruk (Queue - Sira)\n";
-        cout << " [3] MODUL 3 (3. Ogrenci): Siralama ve Arama Algoritmalari\n";
-        cout << " [4] MODUL 4 (4. Ogrenci): Graf (Graph - Matris, BFS, DFS, En Kisa Yol)\n";
+        cout << " [1] MODUL 1 (Sadik Efe Dagci): Bagli Listeler (Cift Yonlu & Dairesel) ve Dosya\n";
+        cout << " [2] MODUL 2 (Muhammet Emin Sevindik): Yigin (Stack - Undo) ve Kuyruk (Queue - Sira)\n";
+        cout << " [3] MODUL 3 (Dogukan Ozturk): Siralama ve Arama Algoritmalari\n";
+        cout << " [4] MODUL 4 (Ahmet Cenikli): Graf (Graph - Matris, BFS, DFS, En Kisa Yol)\n";
         cout << " [5] HIZLI TAM DEMO: 4 Modulun Tum Fonksiyonlarini Sirayla Calistir\n";
         cout << " [0] Bellegi Temizle (delete) ve Cikis\n";
         cout << "--------------------------------------------------------------------\n";
@@ -58,7 +60,7 @@ int main() {
         if (secim == 1) {
             modul1Menu();
         } else if (secim == 2) {
-            cout << "\n[BILGI] Modul 2 birazdan eklenecek.\n\n";
+            modul2Menu();
         } else if (secim == 3) {
             modul3Menu();
         } else if (secim == 4) {

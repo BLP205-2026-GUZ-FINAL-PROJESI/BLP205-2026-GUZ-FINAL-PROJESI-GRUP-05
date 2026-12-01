@@ -4,7 +4,7 @@
 // Moduller hazirlandikca buraya eklenecek:
 #include "modul1.h"
 // #include "modul2.h"
- #include "module3.cpp"
+#include "modul3.h"
 // #include "modul4.h"
 
 using namespace std;
@@ -60,7 +60,7 @@ int main() {
         } else if (secim == 2) {
             cout << "\n[BILGI] Modul 2 birazdan eklenecek.\n\n";
         } else if (secim == 3) {
-            cout << "\n[BILGI] Modul 3 henuz entegre edilmedi.\n\n";
+            modul3Menu();
         } else if (secim == 4) {
             cout << "\n[BILGI] Modul 4 henuz entegre edilmedi.\n\n";
         } else if (secim == 5) {

@@ -4,7 +4,7 @@
 // Moduller hazirlandikca buraya eklenecek:
 #include "modul1.h"
 // #include "modul2.h"
-// #include "modul3.h"
+ #include "module3.cpp"
 // #include "modul4.h"
 
 using namespace std;

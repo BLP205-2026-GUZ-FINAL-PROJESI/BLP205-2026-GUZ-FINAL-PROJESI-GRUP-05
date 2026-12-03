@@ -64,7 +64,7 @@ int main() {
         } else if (secim == 3) {
             modul3Menu();
         } else if (secim == 4) {
-            cout << "\n[BILGI] Modul 4 henuz entegre edilmedi.\n\n";
+            modul4Menu();
         } else if (secim == 5) {
             hizliTamDemo();
         } else if (secim == 0) {

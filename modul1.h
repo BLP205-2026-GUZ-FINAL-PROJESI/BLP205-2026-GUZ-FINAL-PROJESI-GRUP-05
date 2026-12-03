@@ -1,12 +1,10 @@
-
 #ifndef MODUL1_H
 #define MODUL1_H
 
 #include <iostream>
 #include <string>
 #include <limits>
-
-// !! Tum fonksiyonlar eklenmedi !!
+#include <fstream>
 
 using namespace std;
 
@@ -19,6 +17,15 @@ struct Kitap {
     Kitap* next; // Sonraki kitap.
     Kitap* prev; // Onceki kitap.
 };
+
+// Duyuru bilgileri ve dairesel bagli liste yapisi.
+struct Duyuru {
+    string metin;
+    Duyuru* next;
+};
+
+Duyuru* duyuruBas = nullptr;
+Duyuru* duyuruSon = nullptr;
 
 extern Kitap* kitapBas;
 extern Kitap* kitapSon;
@@ -202,10 +209,255 @@ void kitaplariTerstenListele() {
     }
 }
 
+// Kitap katalogunun analizi.
+void katalogAnalizi() {
+
+    if (kitapBas == nullptr) {
+        cout << "Kitap listesi bos.\n";
+        return;
+    }
+
+    int toplamKitap = 0;
+    long long toplamSayfa = 0;
+
+    Kitap* enAz = kitapBas;
+    Kitap* enCok = kitapBas;
+    Kitap* gecici = kitapBas;
+
+    // Kitaplari gezerek bilgileri hesaplama.
+    while (gecici != nullptr) {
+        toplamKitap++;
+        toplamSayfa += gecici->sayfaSayisi;
+
+        if (gecici->sayfaSayisi < enAz->sayfaSayisi)
+            enAz = gecici;
+
+        if (gecici->sayfaSayisi > enCok->sayfaSayisi)
+            enCok = gecici;
+
+        gecici = gecici->next;
+    }
+
+    double ortalama = (double)toplamSayfa / toplamKitap;
+
+    cout << "\n--- KATALOG ANALIZI ---\n";
+    cout << "Toplam kitap sayisi: " << toplamKitap << "\n";
+    cout << "Toplam sayfa sayisi: " << toplamSayfa << "\n";
+    cout << "Ortalama sayfa sayisi: " << ortalama << "\n";
+
+    cout << "En az sayfali kitap: ";
+    kitapYazdir(enAz);
+
+    cout << "En cok sayfali kitap: ";
+    kitapYazdir(enCok);
+
+    // Sayfa esigi kontrolu.
+    int esik;
+
+    cout << "Sayfa esigi giriniz: ";
+
+    if (!(cin >> esik)) {
+        if (cin.eof()) return;
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Gecersiz sayfa esigi.\n";
+        return;
+    }
+
+    if (esik < 0) {
+        cout << "Sayfa esigi negatif olamaz.\n";
+        return;
+    }
+
+    cout << "\nSayfa esigini asan kitaplar:\n";
+
+    gecici = kitapBas;
+    bool bulundu = false;
+
+    while (gecici != nullptr) {
+        if (gecici->sayfaSayisi > esik) {
+            kitapYazdir(gecici);
+            bulundu = true;
+        }
+
+        gecici = gecici->next;
+    }
+
+    if (!bulundu)
+        cout << "Uygun kitap bulunamadi.\n";
+}
+
+// Dairesel listeye duyuru ekleme.
+void duyuruEkle(string metin) {
+    if (metin.empty()) {
+        cout << "Duyuru bos olamaz.\n";
+        return;
+    }
+
+    Duyuru* yeni = new Duyuru;
+    yeni->metin = metin;
+
+    // Liste bossa ilk dugumu olusturma.
+    if (duyuruBas == nullptr) {
+        duyuruBas = yeni;
+        duyuruSon = yeni;
+        yeni->next = yeni;
+    }
+    else {
+        yeni->next = duyuruBas;
+        duyuruSon->next = yeni;
+        duyuruSon = yeni;
+    }
+
+    cout << "Duyuru eklendi.\n";
+}
+
+// Dairesel listeyi bir tam tur listeleme.
+void duyurulariListele() {
+    if (duyuruBas == nullptr) {
+        cout << "Duyuru listesi bos.\n";
+        return;
+    }
+
+    Duyuru* gecici = duyuruBas;
+    cout << "\n--- DUYURULAR ---\n";
+
+    do {
+        cout << gecici->metin << "\n";
+        gecici = gecici->next;
+    } while (gecici != duyuruBas);
+}
+
+// Duyurular alt menusu.
+void duyuruMenu() {
+    int secim;
+
+    while (true) {
+        cout << "\n--- DUYURU MENUSU ---\n";
+        cout << "1. Duyuru ekle\n";
+        cout << "2. Duyurulari listele\n";
+        cout << "0. Geri don\n";
+        cout << "Seciminiz: ";
+
+        if (!(cin >> secim)) {
+            if (cin.eof()) return;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Gecersiz giris.\n";
+            continue;
+        }
+
+        if (secim == 0)
+            return;
+        else if (secim == 1) {
+            string metin;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Duyuru metni: ";
+            getline(cin, metin);
+            duyuruEkle(metin);
+        }
+        else if (secim == 2)
+            duyurulariListele();
+        else
+            cout << "Gecersiz secim.\n";
+    }
+}
+
+// Kitaplari dosyaya yazma.
+void kitaplariDosyayaYaz() {
+
+    ofstream dosya("kitaplar.txt");
+
+    if (!dosya.is_open()) {
+        cout << "Dosya acilamadi.\n";
+        return;
+    }
+
+    Kitap* gecici = kitapBas;
+
+    while (gecici != nullptr) {
+        dosya << gecici->id << "|"
+              << gecici->kitapAdi << "|"
+              << gecici->yazarAdi << "|"
+              << gecici->sayfaSayisi << "\n";
+
+        gecici = gecici->next;
+    }
+
+    dosya.close();
+
+    if (dosya.fail()) {
+        cout << "Dosyaya yazma hatasi.\n";
+        return;
+    }
+
+    cout << "Kitaplar dosyaya kaydedildi.\n";
+}
+
+// Kitaplari dosyadan okuma.
+void kitaplariDosyadanOku() {
+
+    ifstream dosya("kitaplar.txt");
+
+    if (!dosya.is_open()) {
+        cout << "Dosya bulunamadi veya acilamadi.\n";
+        return;
+    }
+
+    string satir;
+    bool bulundu = false;
+
+    cout << "\n--- DOSYADAKI KITAPLAR ---\n";
+
+    while (getline(dosya, satir)) {
+        cout << satir << "\n";
+        bulundu = true;
+    }
+
+    if (dosya.bad())
+        cout << "Dosya okuma hatasi.\n";
+    else if (!bulundu)
+        cout << "Dosya bos.\n";
+
+    dosya.close();
+}
+
+// Dosya islemleri alt menusu.
+void dosyaMenu() {
+    int secim;
+
+    while (true) {
+        cout << "\n--- DOSYA ISLEMLERI ---\n";
+        cout << "1. Kitaplari dosyaya yaz\n";
+        cout << "2. Kitaplari dosyadan oku\n";
+        cout << "0. Geri don\n";
+        cout << "Seciminiz: ";
+
+        if (!(cin >> secim)) {
+            if (cin.eof()) return;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Gecersiz giris.\n";
+            continue;
+        }
+
+        if (secim == 0)
+            return;
+        else if (secim == 1)
+            kitaplariDosyayaYaz();
+        else if (secim == 2)
+            kitaplariDosyadanOku();
+        else
+            cout << "Gecersiz secim.\n";
+    }
+}
+
 // Program acildiginda yuklenecek ornek kitaplar.
 void modul1OrnekVeriYukle() {
     kitapSonaEkle(101, "Suc ve Ceza", "Dostoyevski", 687);
     kitapSonaEkle(102, "1984", "George Orwell", 352);
+    duyuruEkle("Kutuphane saat 20.00'ye kadar aciktir.");
+    duyuruEkle("Final sinavlari yaklasiyor.");
 }
 
 // Program kapanirken kitaplari bellekten silme.
@@ -216,6 +468,18 @@ void modul1BellegiTemizle() {
         delete gecici;
     }
     kitapSon = nullptr;
+
+    // Dairesel baglantiyi koparma.
+    if (duyuruSon != nullptr)
+        duyuruSon->next = nullptr;
+
+    // Duyurulari bellekten silme.
+    while (duyuruBas != nullptr) {
+        Duyuru* gecici = duyuruBas;
+        duyuruBas = duyuruBas->next;
+        delete gecici;
+    }
+    duyuruSon = nullptr;
 }
 
 // Modul 1 alt menusu.
@@ -230,9 +494,9 @@ void modul1Menu() {
         cout << "3. Araya ekle\n";
         cout << "4. Kitap sil\n";
         cout << "5. Ileri listele\n6. Geri listele\n";
-        cout << "7. Katalog analizi (hazirlaniyor)\n";
-        cout << "8. Duyurular (hazirlaniyor)\n";
-        cout << "9. Dosya islemleri (hazirlaniyor)\n";
+        cout << "7. Katalog analizi\n";
+        cout << "8. Duyurular\n";
+        cout << "9. Dosya islemleri\n";
         cout << "0. Ana menuye don\nSeciminiz: ";
 
         // Hatali menu girisini kontrol etme.
@@ -319,8 +583,12 @@ void modul1Menu() {
             kitaplariListele();
         else if (secim == 6)
             kitaplariTerstenListele();
-        else if (secim >= 1 && secim <= 9)
-            cout << "Bu islev henuz eklenmedi.\n";
+        else if (secim == 7)
+            katalogAnalizi();
+        else if (secim == 8)
+            duyuruMenu();
+        else if (secim == 9)
+            dosyaMenu();
         else
             cout << "Gecersiz secim.\n";
     }

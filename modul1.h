@@ -1,3 +1,4 @@
+
 #ifndef MODUL1_H
 #define MODUL1_H
 
@@ -6,7 +7,6 @@
 #include <limits>
 
 // !! Tum fonksiyonlar eklenmedi !!
-
 
 using namespace std;
 
@@ -98,6 +98,76 @@ void kitapSonaEkle(int id, string ad, string yazar, int sayfa) {
     cout << "Kitap eklendi.\n";
 }
 
+// Belirtilen ID'nin oncesine kitap ekleme.
+void kitapArayaEkle(int hedefId, int id, string ad, string yazar, int sayfa) {
+
+    // Gecersiz bilgi ve ayni ID kontrolu.
+    if (id <= 0 || sayfa <= 0 || kitapBul(id) != nullptr) {
+        cout << "Gecersiz veya tekrar eden kitap bilgisi.\n";
+        return;
+    }
+
+    // Oncesine kitap eklenecek dugumu bulma.
+    Kitap* hedef = kitapBul(hedefId);
+
+    if (hedef == nullptr) {
+        cout << "Hedef kitap bulunamadi.\n";
+        return;
+    }
+
+    // Hedef ilk kitapsa basa ekleme yapilir.
+    if (hedef == kitapBas) {
+        kitapBasaEkle(id, ad, yazar, sayfa);
+        return;
+    }
+
+    // Yeni kitap olusturma.
+    Kitap* yeni = new Kitap;
+    yeni->id = id;
+    yeni->kitapAdi = ad;
+    yeni->yazarAdi = yazar;
+    yeni->sayfaSayisi = sayfa;
+
+    // Yeni kitabin onceki ve sonraki baglantilari.
+    yeni->next = hedef;
+    yeni->prev = hedef->prev;
+
+    // Komsu kitaplarin baglantilarini guncelleme.
+    hedef->prev->next = yeni;
+    hedef->prev = yeni;
+
+    cout << "Kitap araya eklendi.\n";
+}
+
+// ID'ye gore kitap silme.
+void kitapSil(int id) {
+
+    // Silinecek kitabi bulma.
+    Kitap* hedef = kitapBul(id);
+
+    if (hedef == nullptr) {
+        cout << "Kitap bulunamadi.\n";
+        return;
+    }
+
+    // Onceki kitabin baglantisini guncelleme.
+    if (hedef->prev != nullptr)
+        hedef->prev->next = hedef->next;
+    else
+        kitapBas = hedef->next;
+
+    // Sonraki kitabin baglantisini guncelleme.
+    if (hedef->next != nullptr)
+        hedef->next->prev = hedef->prev;
+    else
+        kitapSon = hedef->prev;
+
+    // Kitabi bellekten silme.
+    delete hedef;
+
+    cout << "Kitap silindi.\n";
+}
+
 // Kitap bilgilerini ekrana yazdirma.
 void kitapYazdir(Kitap* kitap) {
     cout << kitap->id << " | " << kitap->kitapAdi << " | "
@@ -132,7 +202,6 @@ void kitaplariTerstenListele() {
     }
 }
 
-
 // Program acildiginda yuklenecek ornek kitaplar.
 void modul1OrnekVeriYukle() {
     kitapSonaEkle(101, "Suc ve Ceza", "Dostoyevski", 687);
@@ -158,8 +227,8 @@ void modul1Menu() {
         cout << "\n--- MODUL 1: KITAP KATALOGU ---\n";
         cout << "1. Kitap basa ekle\n";
         cout << "2. Kitap sona ekle\n";
-        cout << "3. Araya ekle (hazirlaniyor)\n";
-        cout << "4. Kitap sil (hazirlaniyor)\n";
+        cout << "3. Araya ekle\n";
+        cout << "4. Kitap sil\n";
         cout << "5. Ileri listele\n6. Geri listele\n";
         cout << "7. Katalog analizi (hazirlaniyor)\n";
         cout << "8. Duyurular (hazirlaniyor)\n";
@@ -177,10 +246,22 @@ void modul1Menu() {
 
         if (secim == 0) return;
 
-        // Basa ve sona ekleme icin ortak kitap bilgileri.
-        else if (secim == 1 || secim == 2) {
-            int id, sayfa;
+        // Basa, sona ve araya ekleme icin ortak kitap bilgileri.
+        else if (secim == 1 || secim == 2 || secim == 3) {
+            int id, sayfa, hedefId;
             string ad, yazar;
+
+            // Araya ekleme icin hedef kitap ID'sini alma.
+            if (secim == 3) {
+                cout << "Oncesine eklenecek kitap ID: ";
+                if (!(cin >> hedefId)) {
+                    if (cin.eof()) return;
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "Gecersiz ID.\n";
+                    continue;
+                }
+            }
 
             cout << "Kitap ID: ";
             if (!(cin >> id)) {
@@ -213,8 +294,26 @@ void modul1Menu() {
                 cout << "Kitap ve yazar adi bos olamaz.\n";
             else if (secim == 1)
                 kitapBasaEkle(id, ad, yazar, sayfa);
-            else
+            else if (secim == 2)
                 kitapSonaEkle(id, ad, yazar, sayfa);
+            else if (secim == 3)
+                kitapArayaEkle(hedefId, id, ad, yazar, sayfa);
+        }
+
+        // ID'ye gore kitap silme.
+        else if (secim == 4) {
+            int id;
+
+            cout << "Silinecek kitap ID: ";
+            if (!(cin >> id)) {
+                if (cin.eof()) return;
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Gecersiz ID.\n";
+                continue;
+            }
+
+            kitapSil(id);
         }
         else if (secim == 5)
             kitaplariListele();
@@ -226,5 +325,12 @@ void modul1Menu() {
             cout << "Gecersiz secim.\n";
     }
 }
+
+
+
+
+
+
+
 
 #endif
